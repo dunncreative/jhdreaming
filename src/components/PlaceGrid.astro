@@ -1,0 +1,95 @@
+---
+// A filterable grid of place cards. Filters run in the browser (no server
+// needed) and read/write the URL, so /places?season=winter&area=town is shareable.
+import type { Place } from '../lib/content';
+import PlaceCard from './PlaceCard.astro';
+import { AREAS, AREA_LABELS, CATEGORIES, CATEGORY_LABELS, SEASONS, SEASON_LABELS } from '../lib/taxonomy';
+
+interface Props {
+  places: Place[];
+  showCategory?: boolean;
+  showArea?: boolean;
+}
+const { places, showCategory = true, showArea = true } = Astro.props;
+const usedCats = CATEGORIES.filter((c) => places.some((p) => p.data.category === c));
+const usedAreas = AREAS.filter((a) => places.some((p) => p.data.area === a));
+---
+<div data-place-grid class="flex flex-col gap-7">
+  <form class="flex flex-wrap items-end gap-3" data-filters onsubmit="return false">
+    <div class="flex flex-[1_1_260px] flex-col gap-1.5">
+      <label for="f-q" class="text-sm font-semibold text-ink-muted">Search</label>
+      <input id="f-q" name="q" type="search" placeholder="Name, vibe, area…" class="min-h-11 rounded-full border border-control bg-surface px-4 text-base" />
+    </div>
+    {showCategory && usedCats.length > 1 && (
+      <div class="flex flex-col gap-1.5">
+        <label for="f-cat" class="text-sm font-semibold text-ink-muted">Type</label>
+        <select id="f-cat" name="category" class="min-h-11 rounded-full border border-control bg-surface px-4 text-base">
+          <option value="">All types</option>
+          {usedCats.map((c) => <option value={c}>{CATEGORY_LABELS[c]}</option>)}
+        </select>
+      </div>
+    )}
+    {showArea && usedAreas.length > 1 && (
+      <div class="flex flex-col gap-1.5">
+        <label for="f-area" class="text-sm font-semibold text-ink-muted">Area</label>
+        <select id="f-area" name="area" class="min-h-11 rounded-full border border-control bg-surface px-4 text-base">
+          <option value="">All areas</option>
+          {usedAreas.map((a) => <option value={a}>{AREA_LABELS[a]}</option>)}
+        </select>
+      </div>
+    )}
+    <div class="flex flex-col gap-1.5">
+      <label for="f-season" class="text-sm font-semibold text-ink-muted">Season</label>
+      <select id="f-season" name="season" class="min-h-11 rounded-full border border-control bg-surface px-4 text-base">
+        <option value="">Any season</option>
+        {SEASONS.map((s) => <option value={s}>{SEASON_LABELS[s]}</option>)}
+      </select>
+    </div>
+  </form>
+
+  <p class="m-0 text-sm text-ink-muted" aria-live="polite" data-count>{places.length} places</p>
+
+  <div class="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    {places.map((p) => <PlaceCard place={p} />)}
+  </div>
+  <p class="hidden text-ink-muted" data-empty>Nothing matches yet. Try clearing a filter.</p>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-place-grid]')) {
+    const form = root.querySelector<HTMLFormElement>('[data-filters]')!;
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-place]')];
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const params = new URLSearchParams(location.search);
+    for (const el of form.elements as unknown as HTMLInputElement[]) {
+      if (el.name && params.has(el.name)) el.value = params.get(el.name) ?? '';
+    }
+    const apply = () => {
+      const fd = new FormData(form);
+      const q = String(fd.get('q') ?? '').trim().toLowerCase();
+      const cat = String(fd.get('category') ?? '');
+      const area = String(fd.get('area') ?? '');
+      const season = String(fd.get('season') ?? '');
+      let shown = 0;
+      for (const c of cards) {
+        const ok =
+          (!q || (c.dataset.search ?? '').includes(q)) &&
+          (!cat || c.dataset.category === cat) &&
+          (!area || c.dataset.area === area) &&
+          (!season || (c.dataset.seasons ?? '').split(' ').includes(season));
+        c.hidden = !ok;
+        if (ok) shown++;
+      }
+      count.textContent = `${shown} ${shown === 1 ? 'place' : 'places'}`;
+      empty.classList.toggle('hidden', shown > 0);
+      const next = new URLSearchParams();
+      for (const [k, v] of fd) if (v) next.set(k, String(v));
+      const qs = next.toString();
+      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    };
+    form.addEventListener('input', apply);
+    form.addEventListener('change', apply);
+    apply();
+  }
+</script>

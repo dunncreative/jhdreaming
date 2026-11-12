@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import HashtagWall from '../components/HashtagWall.astro';
+import { SITE } from '../lib/taxonomy';
+// TODO: point this at a form service (Formspree, Netlify Forms, Tally…) that accepts file uploads.
+const SUBMIT_ACTION = 'https://example.com/submit-photo';
+---
+<Base title="#jhdreaming" description="The best Jackson Hole photos tagged #jhdreaming, featured with the photographer's permission.">
+  <div class="wrap flex flex-col gap-12 pt-12">
+    <header class="flex max-w-3xl flex-col gap-4">
+      <span class="kicker">Community</span>
+      <h1 class="m-0 font-display text-6xl font-semibold tracking-tight">#{SITE.hashtag}</h1>
+      <p class="m-0 text-xl leading-relaxed text-ink-muted">
+        For years people have tagged their best Jackson Hole moments #{SITE.hashtag}. Here we feature our favorites:
+        always credited, and only with the photographer’s OK.
+      </p>
+    </header>
+
+    <HashtagWall limit={24} />
+
+    <section aria-labelledby="how-h" class="grid gap-8 md:grid-cols-3">
+      <h2 id="how-h" class="sr-only">How to get featured</h2>
+      <div class="flex flex-col gap-2">
+        <h3 class="m-0 font-display text-2xl font-semibold">1. Tag it</h3>
+        <p class="m-0 text-ink-muted">Post on Instagram with #{SITE.hashtag}.</p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <h3 class="m-0 font-display text-2xl font-semibold">2. Say yes</h3>
+        <p class="m-0 text-ink-muted">If we love it, we’ll comment asking to feature it. Reply #yesjhdreaming and we’ll credit you.</p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <h3 class="m-0 font-display text-2xl font-semibold">3. Tag responsibly</h3>
+        <p class="m-0 text-ink-muted">Skip exact geotags on fragile spots and give wildlife space. We strip locations we shouldn’t share.</p>
+      </div>
+    </section>
+
+    <section id="submit" aria-labelledby="sub-h" class="rounded-3xl bg-band px-6 py-10 sm:px-10">
+      <h2 id="sub-h" class="m-0 font-display text-3xl font-semibold">Or send it to us directly</h2>
+      <form action={SUBMIT_ACTION} method="post" enctype="multipart/form-data" class="mt-6 grid max-w-2xl gap-4">
+        <div class="grid gap-1.5"><label for="s-name" class="font-semibold">Your name or handle</label><input id="s-name" name="name" required class="min-h-11 rounded-xl border border-control bg-surface px-4" /></div>
+        <div class="grid gap-1.5"><label for="s-email" class="font-semibold">Email</label><input id="s-email" name="email" type="email" required class="min-h-11 rounded-xl border border-control bg-surface px-4" /></div>
+        <div class="grid gap-1.5"><label for="s-where" class="font-semibold">Where was it taken? (general area is fine)</label><input id="s-where" name="where" class="min-h-11 rounded-xl border border-control bg-surface px-4" /></div>
+        <div class="grid gap-1.5"><label for="s-photo" class="font-semibold">Photo</label><input id="s-photo" name="photo" type="file" accept="image/*" required class="min-h-11" /></div>
+        <label class="flex items-start gap-3"><input type="checkbox" name="consent" required class="mt-1 size-5" /><span>I took this photo and give JH Dreaming permission to feature it with credit.</span></label>
+        <button type="submit" class="btn-primary w-fit">Send photo</button>
+      </form>
+    </section>
+  </div>
+</Base>

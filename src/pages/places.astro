@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import PlaceGrid from '../components/PlaceGrid.astro';
+import { getPlaces } from '../lib/content';
+
+const places = await getPlaces();
+---
+<Base title="All places" description="Every place in the JH Dreaming guide to Jackson Hole: adventures, cafés, stays, après and more.">
+  <div class="wrap flex flex-col gap-8 pt-12">
+    <header class="flex flex-col gap-3">
+      <span class="kicker">The directory</span>
+      <h1 class="m-0 font-display text-5xl font-semibold tracking-tight">Every place we recommend</h1>
+      <p class="m-0 max-w-2xl text-lg text-ink-muted">Filter by type, area and season. Each listing says when we last checked it in person.</p>
+    </header>
+    <PlaceGrid places={places} />
+  </div>
+</Base>

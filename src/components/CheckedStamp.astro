@@ -1,0 +1,14 @@
+---
+// Design System › CheckedStamp. Only Freeman sets lastChecked, after a visit.
+import { formatDate } from '../lib/taxonomy';
+interface Props { date?: Date }
+const { date } = Astro.props;
+---
+{date ? (
+  <span class="inline-flex items-center gap-1.5 text-sm text-ink">
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#7E522B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    Checked {formatDate(date)}
+  </span>
+) : (
+  <span class="text-sm italic text-ink-muted">Not yet checked in person</span>
+)}

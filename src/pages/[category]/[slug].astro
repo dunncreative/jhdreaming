@@ -1,0 +1,130 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ImageOrPlaceholder from '../../components/ImageOrPlaceholder.astro';
+import CheckedStamp from '../../components/CheckedStamp.astro';
+import PlaceCard from '../../components/PlaceCard.astro';
+import HashtagWall from '../../components/HashtagWall.astro';
+import { getGuides, getPlaces, type Place } from '../../lib/content';
+import { AREA_LABELS, CATEGORY_LABELS, SEASON_LABELS, SITE, categoryHome } from '../../lib/taxonomy';
+
+export async function getStaticPaths() {
+  const places = await getPlaces();
+  return places.map((place) => ({ params: { category: place.data.category, slug: place.id }, props: { place } }));
+}
+
+const { place } = Astro.props as { place: Place };
+const d = place.data;
+const { Content } = await render(place);
+
+// Après places belong to the Eat & drink front.
+const home = categoryHome(d.category);
+const featuredIn = (await getGuides()).filter((g) => g.data.picks.some((p) => p.place === place.id));
+const nearby = (await getPlaces())
+  .filter((p) => p.id !== place.id && p.data.area === d.area)
+  .slice(0, 3);
+
+const schemaType = {
+  adventures: 'TouristAttraction',
+  sights: 'TouristAttraction',
+  eat: 'FoodEstablishment',
+  apres: 'BarOrPub',
+  stays: 'LodgingBusiness',
+  wellness: 'TouristAttraction',
+  shop: 'Store',
+  entertainment: 'EntertainmentBusiness',
+  weddings: 'EventVenue',
+}[d.category];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': schemaType,
+  name: d.name,
+  description: d.summary,
+  url: d.website,
+  address: d.address,
+  telephone: d.phone,
+  priceRange: d.price,
+  image: d.image ? new URL(d.image, Astro.site).href : undefined,
+  geo: d.lat && d.lng && !d.sensitive ? { '@type': 'GeoCoordinates', latitude: d.lat, longitude: d.lng } : undefined,
+  containedInPlace: { '@type': 'Place', name: AREA_LABELS[d.area] },
+};
+const crumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: CATEGORY_LABELS[home], item: new URL(`/${home}`, Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: d.name },
+  ],
+};
+const mapHref = d.lat && d.lng && !d.sensitive
+  ? `https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}`
+  : d.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.address)}` : undefined;
+---
+<Base title={`${d.name}, ${AREA_LABELS[d.area]}`} description={d.summary} image={d.image} schema={[schema, crumbs]}>
+  <article class="wrap flex flex-col gap-10 pt-10">
+    <nav aria-label="Breadcrumb" class="text-sm"><a href={`/${home}`}>{CATEGORY_LABELS[home]}</a> <span aria-hidden="true">/</span> {d.name}</nav>
+
+    <header class="grid items-end gap-8 lg:grid-cols-[1.3fr_1fr]">
+      <ImageOrPlaceholder src={d.image} alt={d.imageAlt} label={d.name} ratio="16 / 10" tone="lake" eager />
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="kicker">{CATEGORY_LABELS[d.category]}</span>
+          <a href={`/areas/${d.area}`} class="text-sm">{AREA_LABELS[d.area]}</a>
+          {d.sponsored && <span class="sponsored">Sponsored</span>}
+        </div>
+        <h1 class="m-0 font-display text-[clamp(36px,5vw,56px)] font-semibold leading-[1.05] tracking-tight">{d.name}</h1>
+        <p class="m-0 text-lg leading-relaxed text-ink-muted">{d.summary}</p>
+        <CheckedStamp date={d.lastChecked} />
+        {d.imageCredit && <p class="m-0 text-xs text-ink-muted">Photo: {d.imageCredit}</p>}
+      </div>
+    </header>
+
+    <div class="grid gap-12 lg:grid-cols-[1.6fr_1fr]">
+      <div class="prose prose-lg max-w-none prose-headings:font-display prose-headings:text-ink prose-a:text-accent">
+        <Content />
+        {d.tips.length > 0 && (
+          <>
+            <h2>Insider tips</h2>
+            <ul>{d.tips.map((t) => <li>{t}</li>)}</ul>
+          </>
+        )}
+      </div>
+
+      <aside class="flex h-fit flex-col gap-4 rounded-2xl border border-line bg-white p-6 text-[15px]" aria-label="Details">
+        <h2 class="m-0 font-display text-xl font-semibold">The details</h2>
+        <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5">
+          <dt class="font-semibold">Best in</dt><dd class="m-0">{d.seasons.map((s) => SEASON_LABELS[s]).join(', ')}</dd>
+          <dt class="font-semibold">Area</dt><dd class="m-0">{AREA_LABELS[d.area]}</dd>
+          {d.price && <><dt class="font-semibold">Price</dt><dd class="m-0">{d.price}</dd></>}
+          {d.address && <><dt class="font-semibold">Address</dt><dd class="m-0">{d.address}</dd></>}
+          {d.phone && <><dt class="font-semibold">Phone</dt><dd class="m-0"><a href={`tel:${d.phone.replace(/[^\d+]/g, '')}`}>{d.phone}</a></dd></>}
+        </dl>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          {d.website && <a href={d.website} class="btn-primary text-[15px]" rel="noopener" target="_blank">Website</a>}
+          {mapHref && <a href={mapHref} class="chip" rel="noopener" target="_blank">Map</a>}
+        </div>
+        {d.sensitive && <p class="m-0 text-sm text-ink-muted">We don’t pin this one. Ask a local or a guide, and tag responsibly.</p>}
+      </aside>
+    </div>
+
+    {featuredIn.length > 0 && (
+      <section aria-labelledby="fi-h" class="flex flex-col gap-3">
+        <h2 id="fi-h" class="m-0 font-display text-2xl font-semibold">Featured in</h2>
+        <ul class="flex flex-col gap-2">{featuredIn.map((g) => <li><a href={`/guides/${g.id}`} class="text-lg font-semibold">{g.data.title}</a></li>)}</ul>
+      </section>
+    )}
+
+    <section aria-labelledby="w-h" class="flex flex-col gap-4">
+      <h2 id="w-h" class="m-0 font-display text-2xl font-semibold">#{SITE.hashtag} here</h2>
+      <HashtagWall place={place.id} limit={6} />
+    </section>
+
+    {nearby.length > 0 && (
+      <section aria-labelledby="nb-h" class="flex flex-col gap-6">
+        <h2 id="nb-h" class="h-section m-0">Also in {AREA_LABELS[d.area]}</h2>
+        <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">{nearby.map((p) => <PlaceCard place={p} />)}</div>
+      </section>
+    )}
+  </article>
+</Base>

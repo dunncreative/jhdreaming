@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import PlaceGrid from '../../components/PlaceGrid.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import { getGuides, getPlaces } from '../../lib/content';
+import { guidesForArea, indexPlaces } from '../../lib/related';
+import { AREAS, AREA_LABELS, type Area } from '../../lib/taxonomy';
+
+export function getStaticPaths() {
+  return AREAS.map((area) => ({ params: { area } }));
+}
+const area = Astro.params.area as Area;
+const allPlaces = await getPlaces();
+const places = allPlaces.filter((p) => p.data.area === area);
+const guides = guidesForArea(area, await getGuides(), indexPlaces(allPlaces)).slice(0, 6);
+const label = AREA_LABELS[area];
+---
+<Base title={`${label}: where to go`} description={`The best of ${label}, Jackson Hole: places to eat, stay and explore, from JH Dreaming.`}>
+  <div class="wrap flex flex-col gap-8 pt-12">
+    <nav aria-label="Breadcrumb" class="text-sm"><a href="/places">Places</a> <span aria-hidden="true">/</span> Areas</nav>
+    <header class="flex flex-col gap-3">
+      <span class="kicker">Area guide</span>
+      <h1 class="m-0 font-display text-5xl font-semibold tracking-tight">{label}</h1>
+    </header>
+    {places.length > 0
+      ? <PlaceGrid places={places} showArea={false} />
+      : <p class="text-ink-muted">We’re still checking places here. Back soon.</p>}
+
+    {guides.length > 0 && (
+      <section aria-labelledby="ag-h" class="mt-12 flex flex-col gap-6">
+        <h2 id="ag-h" class="h-section m-0">Guides that cover {label}</h2>
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{guides.map((g) => <GuideCard guide={g} ratio="3 / 2" />)}</div>
+      </section>
+    )}
+  </div>
+</Base>

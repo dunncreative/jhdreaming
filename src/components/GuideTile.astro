@@ -1,0 +1,32 @@
+---
+// The signature tile (Design System › GuideTile): square photo, charcoal band
+// in the lower third, Work Sans eyebrow + Newsreader sentence-case title.
+interface Props {
+  href: string;
+  title: string;
+  eyebrow?: string;
+  image?: string;
+  alt?: string;
+  credit?: string;
+  number?: number;
+  sponsored?: boolean;
+  tone?: string;
+}
+const { href, title, eyebrow, image, alt = '', credit, number, sponsored = false, tone = '#516062' } = Astro.props;
+---
+<a href={href} class="group relative block aspect-square overflow-hidden rounded-lg no-underline focus-visible:outline-2 focus-visible:outline-offset-2">
+  {image ? (
+    <img src={image} alt={alt} loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+  ) : (
+    <div class="absolute inset-0" style={`background:${tone}`} role="img" aria-label={`Photo coming soon: ${title}`}></div>
+  )}
+  {credit && <span class="absolute right-2 top-2 rounded-sm bg-black/60 px-1.5 py-1 text-[11px] leading-none text-snow">Photo: {credit}</span>}
+  <div class="absolute inset-x-0 bottom-[14%] flex items-baseline gap-3 bg-charcoal/90 px-4 py-3">
+    {number !== undefined && <span class="font-display text-[34px] font-semibold leading-none text-accent-on-dark" aria-hidden="true">{number}</span>}
+    <div class="min-w-0">
+      {sponsored && <span class="mb-1 inline-block rounded-sm bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-snow">Sponsored</span>}
+      {eyebrow && <span class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-on-dark">{eyebrow}</span>}
+      <span class="block font-display text-[21px] font-semibold leading-[1.15] text-snow group-hover:underline group-hover:decoration-accent-on-dark group-hover:underline-offset-4">{title}</span>
+    </div>
+  </div>
+</a>

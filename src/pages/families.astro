@@ -1,0 +1,17 @@
+---
+import SectionFront from '../components/SectionFront.astro';
+import PlaceGrid from '../components/PlaceGrid.astro';
+import { getPlaces } from '../lib/content';
+import { EDITORIAL_FRONTS } from '../lib/taxonomy';
+const front = EDITORIAL_FRONTS['families'];
+// Every place tagged "with kids", across all categories.
+const kidPlaces = (await getPlaces()).filter((p) => p.data.intents.includes('with-kids'));
+---
+<SectionFront section="families" title={front.title} intro={front.intro}>
+  {kidPlaces.length > 0 && (
+    <section aria-labelledby="kids-h" class="mt-12 flex flex-col gap-6">
+      <h2 id="kids-h" class="h-section m-0">Places that work with kids</h2>
+      <PlaceGrid places={kidPlaces} />
+    </section>
+  )}
+</SectionFront>

@@ -1,0 +1,107 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ImageOrPlaceholder from '../../components/ImageOrPlaceholder.astro';
+import CheckedStamp from '../../components/CheckedStamp.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import { getGuides, getPlaces, placeUrl, type Guide } from '../../lib/content';
+import { indexPlaces, relatedGuides } from '../../lib/related';
+import { AREA_LABELS, GUIDE_SECTION_LABELS, formatDate } from '../../lib/taxonomy';
+
+export async function getStaticPaths() {
+  const guides = await getGuides();
+  return guides.map((guide) => ({ params: { slug: guide.id }, props: { guide } }));
+}
+
+const { guide } = Astro.props as { guide: Guide };
+const d = guide.data;
+const { Content } = await render(guide);
+const places = await getPlaces();
+const bySlug = new Map(places.map((p) => [p.id, p]));
+const picks = d.picks.map((pick) => ({ ...pick, entry: pick.place ? bySlug.get(pick.place) : undefined }));
+const more = relatedGuides(guide, await getGuides(), indexPlaces(places), 3);
+
+const url = new URL(`/guides/${guide.id}`, Astro.site).href;
+const schema: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: d.title,
+    description: d.description,
+    datePublished: d.publishDate.toISOString(),
+    dateModified: (d.updatedDate ?? d.publishDate).toISOString(),
+    author: { '@type': 'Organization', name: d.author },
+    publisher: { '@type': 'Organization', name: 'JH Dreaming', url: 'https://jhdreaming.com' },
+    image: d.heroImage ? new URL(d.heroImage, Astro.site).href : undefined,
+    mainEntityOfPage: url,
+  },
+];
+if (picks.length) {
+  schema.push({
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: d.title,
+    itemListElement: picks.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: p.title,
+      url: p.entry ? new URL(placeUrl(p.entry), Astro.site).href : undefined,
+    })),
+  });
+}
+---
+<Base title={d.title} description={d.description} image={d.heroImage} schema={schema}>
+  <article class="flex flex-col gap-10 pt-10">
+    <header class="wrap flex max-w-4xl flex-col gap-4">
+      <a href={`/guides?section=${d.section}`} class="kicker no-underline">{GUIDE_SECTION_LABELS[d.section]}</a>
+      <h1 class="m-0 font-display text-[clamp(38px,5.5vw,64px)] font-semibold leading-[1.05] tracking-tight">{d.title}</h1>
+      <p class="m-0 text-xl leading-relaxed text-ink-muted">{d.description}</p>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted">
+        <span>By {d.author}</span>
+        <span>{d.updatedDate ? `Updated ${formatDate(d.updatedDate)}` : formatDate(d.publishDate)}</span>
+        <CheckedStamp date={d.lastChecked} />
+        {d.sponsored && <span class="sponsored">Sponsored</span>}
+      </div>
+    </header>
+
+    <figure class="wrap m-0 flex flex-col gap-2">
+      <ImageOrPlaceholder src={d.heroImage} alt={d.heroAlt} label={d.heroAlt ?? d.title} ratio="21 / 9" tone="ink" eager />
+      {d.heroCredit && <figcaption class="text-sm text-ink-muted">Photo: {d.heroCredit}</figcaption>}
+    </figure>
+
+    <div class="wrap max-w-3xl">
+      <div class="prose prose-lg max-w-none prose-headings:font-display prose-headings:text-ink prose-a:text-accent">
+        <Content />
+      </div>
+
+      {picks.length > 0 && (
+        <ol class="mt-10 flex list-none flex-col gap-10 p-0">
+          {picks.map((p, i) => (
+            <li class="flex flex-col gap-3 border-t border-line pt-8">
+              <div class="flex items-baseline gap-4">
+                <span class="font-display text-5xl font-semibold leading-none text-accent" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <h2 class="m-0 font-display text-[28px] font-semibold leading-tight">
+                  <span class="sr-only">{i + 1}. </span>
+                  {p.entry ? <a href={placeUrl(p.entry)} class="text-ink no-underline hover:text-accent">{p.title}</a> : p.title}
+                </h2>
+              </div>
+              <p class="m-0 text-[18px] leading-relaxed text-ink-muted">{p.note}</p>
+              {p.entry && (
+                <a href={placeUrl(p.entry)} class="text-[15px] font-semibold">
+                  {p.entry.data.name} · {AREA_LABELS[p.entry.data.area]} →
+                </a>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+
+    {more.length > 0 && (
+      <section aria-labelledby="more-h" class="wrap mt-8 flex flex-col gap-6">
+        <h2 id="more-h" class="h-section m-0">Keep reading</h2>
+        <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">{more.map((g) => <GuideCard guide={g} ratio="3 / 2" />)}</div>
+      </section>
+    )}
+  </article>
+</Base>

@@ -1,0 +1,244 @@
+---
+import Base from '../layouts/Base.astro';
+import GuideCard from '../components/GuideCard.astro';
+import GuideTile from '../components/GuideTile.astro';
+import PlaceCard from '../components/PlaceCard.astro';
+import HashtagWall from '../components/HashtagWall.astro';
+import Subscribe from '../components/Subscribe.astro';
+import ImageOrPlaceholder from '../components/ImageOrPlaceholder.astro';
+import { getGuides, getPlaces } from '../lib/content';
+import { guidesForCategory, indexPlaces } from '../lib/related';
+import { AREAS, AREA_LABELS, CATEGORIES, CATEGORY_GROUPS, CATEGORY_INTROS, DIRECTORY_CATEGORIES, CATEGORY_LABELS, EDITORIAL_FRONTS, NAV, type Category, GUIDE_SECTION_LABELS, SEASONS, SEASON_KICKERS, SEASON_LABELS, SITE, formatDate } from '../lib/taxonomy';
+
+const guides = await getGuides();
+const places = await getPlaces();
+const season = SITE.currentSeason;
+// Search prompt follows the season so the hero reads right when it changes.
+const SEARCH_PROMPTS = {
+  winter: 'Search ski days, cafés, stays, après…',
+  spring: 'Search trails, wildlife, cafés, stays…',
+  summer: 'Search hikes, lakes, cafés, stays…',
+  fall: 'Search aspens, elk, cafés, stays…',
+} as const;
+
+const HERO = {
+  src: '/images/photos/summer-paddleboard-lake-tetons.jpg',
+  alt: 'Paddleboarders on a green mountain lake below the snow-streaked Teton Range on a bluebird summer day',
+  credit: 'Freeman Dunn',
+};
+
+// Area tiles: photos where we have an honest match, tones otherwise.
+const AREA_PHOTOS: Partial<Record<(typeof AREAS)[number], { src: string; alt: string }>> = {
+  gtnp: { src: '/images/photos/grand-teton-snow.jpg', alt: 'The Grand Teton under fresh snow' },
+  yellowstone: { src: '/images/photos/yellowstone-lower-falls.jpg', alt: 'The Lower Falls in the Grand Canyon of the Yellowstone' },
+};
+const AREA_TONES = ['#516062', '#6C665C', '#4A5A63', '#564A40', '#41443E', '#5680A2', '#6C665C', '#4A5A63', '#564A40', '#41443E'];
+
+// "Explore the guide": one card per top-nav section, built from NAV so the
+// homepage follows the menu. Photos are hand-picked honest matches.
+const SECTION_PHOTOS: Record<string, { src: string; alt: string }> = {
+  '/adventures': { src: '/images/photos/cross-country-skier-below-peak.jpg', alt: 'A cross-country skier below a snowy Teton peak' },
+  '/best-of': { src: '/images/photos/teton-range-winter.jpg', alt: 'The Teton Range in deep winter above a snow-covered valley' },
+  '/stays': { src: '/images/photos/camp-below-tetons.jpg', alt: 'A tent and a truck in a sagebrush meadow below the Teton Range' },
+  '/eat': { src: '/images/photos/cowboy-bar-town-square.jpg', alt: 'Boardwalk storefronts on Jackson’s Town Square' },
+  '/wellness': { src: '/images/photos/summer-lake-below-tetons.jpg', alt: 'A clear, still mountain lake below the Teton Range' },
+  '/entertainment': { src: '/images/photos/cowboy-bar-winter.jpg', alt: 'The neon bucking-bronco sign above the Million Dollar Cowboy Bar' },
+  '/sights': { src: '/images/photos/mormon-row-barn-tetons.jpg', alt: 'A Mormon Row barn below the Teton Range in early light' },
+};
+const placeIndex = indexPlaces(places);
+const sections = NAV.map((item) => {
+  const key = item.href.replace(/^\//, '');
+  if ((CATEGORIES as readonly string[]).includes(key)) {
+    const c = key as Category;
+    const nPlaces = places.filter((p) => CATEGORY_GROUPS[c].includes(p.data.category)).length;
+    const nGuides = guidesForCategory(c, guides, placeIndex, c === 'eat' ? ['apres'] : []).length;
+    return { ...item, intro: CATEGORY_INTROS[c], meta: `${nPlaces} places${nGuides ? ` · ${nGuides} guides` : ''}` };
+  }
+  if (key === 'best-of') {
+    const n = guides.filter((g) => g.data.section === 'best-of').length;
+    return { ...item, intro: EDITORIAL_FRONTS['best-of'].intro, meta: `${n} lists` };
+  }
+  return { ...item, intro: '', meta: '' };
+});
+
+const lead = guides.find((g) => g.data.featured) ?? guides[0];
+const sideScoops = guides.filter((g) => g !== lead).slice(0, 2);
+const curated = guides.filter((g) => g.data.seasons.length === 0 || g.data.seasons.includes(season)).slice(0, 8);
+const newest = guides.slice(0, 6);
+const inSeason = places.filter((p) => p.data.seasons.includes(season)).slice(0, 4);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  url: SITE.url,
+  description: SITE.description,
+};
+---
+<Base schema={schema} image={HERO.src}>
+  <section class="relative isolate overflow-hidden bg-charcoal text-snow">
+    <img src={HERO.src} alt={HERO.alt} fetchpriority="high" decoding="async" class="absolute inset-0 -z-10 h-full w-full object-cover" />
+    <div class="absolute inset-0 -z-10 bg-black/45" aria-hidden="true"></div>
+    <div class="wrap flex min-h-[560px] flex-col justify-end gap-5 pb-14 pt-24 sm:min-h-[640px]">
+      <p class="m-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-accent-on-dark">{SEASON_KICKERS[season]}</p>
+      <h1 class="m-0 max-w-4xl font-display text-[clamp(44px,7vw,88px)] font-semibold leading-[0.98] tracking-[-0.02em]">
+        Jackson Hole’s insider guide.
+      </h1>
+      <p class="m-0 max-w-xl font-display text-[22px] italic leading-snug text-snow/90">
+        Where locals send their friends. Picks checked in person, every season including mud.
+      </p>
+      <nav aria-label="Seasons" class="flex flex-wrap gap-2">
+        {SEASONS.map((s) => (
+          <a href={`/places?season=${s}`} aria-current={s === season ? 'true' : undefined}
+            class:list={['inline-flex min-h-11 items-center rounded-full border px-4 text-[14px] font-medium no-underline', s === season ? 'border-snow bg-snow text-charcoal' : 'border-white/40 text-snow hover:border-snow hover:text-snow']}>
+            {SEASON_LABELS[s]}
+          </a>
+        ))}
+      </nav>
+      <form action="/places" method="get" role="search" class="flex max-w-2xl flex-wrap gap-2.5">
+        <label for="q" class="sr-only">Search the guide</label>
+        <input id="q" name="q" type="search" placeholder={SEARCH_PROMPTS[season]}
+          class="min-h-13 flex-[1_1_300px] rounded-full border border-white/40 bg-black/40 px-5 text-base text-snow placeholder:text-[#D9D4CA]" />
+        <button type="submit" class="btn-on-dark min-h-13 text-base">Explore</button>
+      </form>
+    </div>
+    <span class="absolute bottom-3 right-4 text-[11px] text-snow/80">Photo: {HERO.credit}</span>
+  </section>
+
+  <div class="flex flex-col gap-24 pt-16">
+    {lead && (
+      <section aria-labelledby="scoops-h" class="wrap flex flex-col gap-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="scoops-h" class="h-section m-0">Insider scoops</h2>
+          <a href="/guides" class="font-medium">See all guides</a>
+        </div>
+        <div class="grid gap-7 lg:grid-cols-3">
+          <div class="lg:col-span-2"><GuideCard guide={lead} size="lg" ratio="16 / 9" /></div>
+          <div class="flex flex-col gap-7">
+            {sideScoops.map((g, i) => <GuideCard guide={g} size={i === 0 ? 'md' : 'sm'} ratio="3 / 2" />)}
+          </div>
+        </div>
+      </section>
+    )}
+
+    {curated.length > 0 && (
+      <section aria-labelledby="guides-h" class="wrap flex flex-col gap-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="guides-h" class="h-section m-0">Curated guides</h2>
+          <a href="/best-of" class="font-medium">See all best-of lists</a>
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {curated.map((g) => (
+            <GuideTile
+              href={`/guides/${g.id}`}
+              title={g.data.title}
+              eyebrow={GUIDE_SECTION_LABELS[g.data.section]}
+              image={g.data.heroImage}
+              alt={g.data.heroAlt}
+              credit={g.data.heroCredit}
+              sponsored={g.data.sponsored}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section aria-labelledby="explore-h" class="wrap flex flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <h2 id="explore-h" class="h-section m-0">Explore the guide</h2>
+        <p class="m-0 text-[17px] text-ink-muted">Every section, in one place. Start where your trip starts.</p>
+      </div>
+      <ul class="m-0 grid list-none gap-x-7 gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        {sections.map((sct) => (
+          <li>
+            <a href={sct.href} class="group flex flex-col gap-3 text-ink no-underline">
+              <ImageOrPlaceholder src={SECTION_PHOTOS[sct.href]?.src} alt={SECTION_PHOTOS[sct.href]?.alt} label={sct.label} ratio="3 / 2" class="transition-opacity group-hover:opacity-90" />
+              <div class="flex flex-col gap-1.5">
+                {sct.meta && <span class="kicker">{sct.meta}</span>}
+                <h3 class="m-0 font-display text-[23px] font-semibold leading-snug group-hover:text-accent">{sct.label}</h3>
+                {sct.intro && <p class="m-0 text-[16px] leading-relaxed text-ink-muted">{sct.intro}</p>}
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="areas-h" class="bg-band py-16">
+      <div class="wrap flex flex-col gap-6">
+        <div class="flex flex-col gap-2">
+          <h2 id="areas-h" class="h-section m-0">Browse by area</h2>
+          <p class="m-0 text-[17px] text-ink-muted">From the Town Square to over the pass. Every place, filtered to where you’re staying.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {AREAS.map((a, i) => (
+            <GuideTile href={`/areas/${a}`} title={AREA_LABELS[a]} eyebrow="Area" image={AREA_PHOTOS[a]?.src} alt={AREA_PHOTOS[a]?.alt} tone={AREA_TONES[i]} />
+          ))}
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 pt-2">
+          <span class="mr-1 text-sm font-semibold text-ink-muted">Or by type</span>
+          {DIRECTORY_CATEGORIES.map((c) => <a href={`/${c}`} class="chip">{CATEGORY_LABELS[c]}</a>)}
+        </div>
+      </div>
+    </section>
+
+    {inSeason.length > 0 && (
+      <section aria-labelledby="season-h" class="wrap flex flex-col gap-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="season-h" class="h-section m-0">Good right now</h2>
+          <a href={`/places?season=${season}`} class="font-medium">Everything good in {SEASON_LABELS[season].toLowerCase()}</a>
+        </div>
+        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {inSeason.map((p) => <PlaceCard place={p} />)}
+        </div>
+      </section>
+    )}
+
+    <section aria-labelledby="new-h" class="wrap flex flex-col gap-5">
+      <h2 id="new-h" class="h-section m-0">What’s new</h2>
+      <ul class="m-0 grid list-none gap-x-10 p-0 md:grid-cols-2">
+        {newest.map((g) => (
+          <li class="border-t border-line">
+            <a href={`/guides/${g.id}`} class="flex flex-col gap-1.5 py-4 text-ink no-underline hover:text-accent">
+              <span class="text-[12px] font-semibold uppercase tracking-[0.12em] text-accent">{GUIDE_SECTION_LABELS[g.data.section]} · {formatDate(g.data.updatedDate ?? g.data.publishDate)}</span>
+              <span class="font-display text-[21px] font-semibold leading-snug">{g.data.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="wall-h" class="wrap flex flex-col gap-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="flex max-w-2xl flex-col gap-2">
+          <h2 id="wall-h" class="h-section m-0">#{SITE.hashtag}</h2>
+          <p class="m-0 text-[17px] leading-relaxed text-ink-muted">
+            Tag your shots #{SITE.hashtag}. We feature the best each week, always credited and only with your OK.
+            Tag responsibly: no pins on fragile spots.
+          </p>
+        </div>
+        <a href={`${SITE.communityPath}#submit`} class="btn-primary">Submit your shot</a>
+      </div>
+      <HashtagWall />
+    </section>
+
+    <section aria-labelledby="about-h" class="wrap">
+      <div class="grid items-center gap-8 rounded-lg bg-surface p-6 ring-1 ring-line sm:p-10 md:grid-cols-[280px_1fr]">
+        <div class="flex aspect-square items-end rounded-lg bg-[#6C665C] p-3" role="img" aria-label="Founder photo coming soon">
+          <span class="rounded-sm bg-black/60 px-2 py-1 text-[12px] text-snow">[Founder photo]</span>
+        </div>
+        <div class="flex flex-col gap-3">
+          <span class="kicker">About</span>
+          <h2 id="about-h" class="h-section m-0">The list a local would actually send you</h2>
+          <p class="m-0 text-[17px] leading-relaxed text-ink-muted">
+            [Founder story: two or three sentences on who makes JH Dreaming and why.] Every place here is visited
+            and dated, and rankings are never for sale.
+          </p>
+          <a href="/about#how-we-choose" class="font-medium">How we choose</a>
+        </div>
+      </div>
+    </section>
+
+    <Subscribe />
+  </div>
+</Base>

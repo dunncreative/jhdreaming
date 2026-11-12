@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import PlaceGrid from '../../components/PlaceGrid.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import { getGuides, getPlaces } from '../../lib/content';
+import { guidesForCategory, indexPlaces } from '../../lib/related';
+import { CATEGORIES, CATEGORY_GROUPS, CATEGORY_INTROS, CATEGORY_LABELS, type Category, type GuideSection } from '../../lib/taxonomy';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((category) => ({ params: { category } }));
+}
+
+const category = Astro.params.category as Category;
+const cats = CATEGORY_GROUPS[category];
+const allPlaces = await getPlaces();
+const places = allPlaces.filter((p) => cats.includes(p.data.category));
+// Eat & drink also carries the après and nightlife guides.
+const extraSections: GuideSection[] = category === 'eat' ? ['apres'] : [];
+const related = guidesForCategory(category, await getGuides(), indexPlaces(allPlaces), extraSections);
+const shownGuides = related.slice(0, 6);
+const label = CATEGORY_LABELS[category];
+---
+<Base title={`${label} in Jackson Hole`} description={`${CATEGORY_INTROS[category]} Independent picks from JH Dreaming.`}>
+  <div class="wrap flex flex-col gap-8 pt-12">
+    <nav aria-label="Breadcrumb" class="text-sm"><a href="/places">Places</a> <span aria-hidden="true">/</span> {label}</nav>
+    <header class="flex flex-col gap-3">
+      <h1 class="m-0 font-display text-5xl font-semibold tracking-tight">{label} in Jackson Hole</h1>
+      <p class="m-0 max-w-2xl text-lg text-ink-muted">{CATEGORY_INTROS[category]}</p>
+    </header>
+
+    {shownGuides.length > 0 && (
+      <section aria-labelledby="rel-h" class="flex flex-col gap-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="rel-h" class="h-section m-0">Guides</h2>
+          {related.length > shownGuides.length && <a href="/guides" class="font-medium">All guides</a>}
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{shownGuides.map((g) => <GuideCard guide={g} ratio="3 / 2" />)}</div>
+      </section>
+    )}
+
+    <section aria-labelledby="pl-h" class="flex flex-col gap-6">
+      <h2 id="pl-h" class="h-section m-0">Places</h2>
+      {places.length > 0
+        ? <PlaceGrid places={places} showCategory={cats.length > 1} />
+        : <p class="text-ink-muted">We’re still checking places for this section. Back soon.</p>}
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,18 @@
+---
+// Swap the form action for your newsletter provider (Beehiiv, Kit, etc.).
+const ACTION = 'https://example.com/subscribe'; // TODO: newsletter endpoint
+---
+<section id="subscribe" aria-labelledby="sub-h" class="wrap">
+  <div class="flex flex-wrap items-center justify-between gap-7 rounded-3xl bg-charcoal px-6 py-12 text-snow sm:px-10">
+    <div class="flex max-w-lg flex-col gap-2.5">
+      <h2 id="sub-h" class="m-0 font-display text-4xl font-semibold tracking-tight">The best of the Hole, monthly.</h2>
+      <p class="m-0 text-[17px] leading-relaxed text-[#D9D4CA]">New openings, local deals and what’s worth doing this month. One email, no spam.</p>
+    </div>
+    <form action={ACTION} method="post" class="flex w-full max-w-md flex-wrap gap-2.5">
+      <label for="sub-email" class="sr-only">Email address</label>
+      <input id="sub-email" name="email" type="email" required autocomplete="email" placeholder="you@email.com"
+        class="min-h-13 flex-[1_1_240px] rounded-full border border-[#6A6C6F] bg-[#3A3B3C] px-5 text-base text-snow placeholder:text-[#B9B6AE]" />
+      <button type="submit" class="btn-on-dark min-h-13 text-base">Subscribe</button>
+    </form>
+  </div>
+</section>

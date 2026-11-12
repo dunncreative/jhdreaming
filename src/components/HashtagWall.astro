@@ -1,0 +1,36 @@
+---
+// The #jhdreaming community wall. Posts live in src/data/wall.json and are
+// added only after the photographer has said yes (see README → Social wall).
+// When the list is empty, the wall shows an invitation instead.
+import wall from '../data/wall.json';
+import { SITE } from '../lib/taxonomy';
+
+interface Props { limit?: number; place?: string }
+const { limit = 6, place } = Astro.props;
+
+type Post = { image: string; alt: string; creator: string; permalink: string; place?: string; approved: boolean };
+const posts = (wall as Post[])
+  .filter((p) => p.approved)
+  .filter((p) => (place ? p.place === place : true))
+  .slice(0, limit);
+const tones = ['#3E5361', '#B98B6A', '#7A8B74', '#5C7A86', '#E8A87C', '#33424E'];
+---
+<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+  {posts.length > 0
+    ? posts.map((p) => (
+        <a href={p.permalink} class="group relative block overflow-hidden rounded-xl no-underline" rel="noopener" target="_blank">
+          <img src={p.image} alt={p.alt} loading="lazy" class="aspect-square w-full object-cover transition-transform group-hover:scale-[1.03]" />
+          <span class="absolute bottom-2 left-2 rounded bg-black/70 px-2 py-1 text-xs text-snow">@{p.creator}</span>
+        </a>
+      ))
+    : tones.map((t, i) => (
+        <div class="flex aspect-square items-end rounded-xl p-2.5" style={`background:${t}`} aria-hidden="true">
+          {i === 0 && <span class="rounded bg-black/70 px-2 py-1 text-xs text-snow">Your shot here</span>}
+        </div>
+      ))}
+</div>
+{posts.length === 0 && (
+  <p class="mt-3 text-sm text-ink-muted">
+    No featured shots yet. Tag yours <a href={SITE.instagram} rel="noopener" target="_blank">#{SITE.hashtag}</a> on Instagram.
+  </p>
+)}

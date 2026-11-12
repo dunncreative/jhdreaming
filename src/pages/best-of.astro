@@ -1,0 +1,6 @@
+---
+import SectionFront from '../components/SectionFront.astro';
+import { EDITORIAL_FRONTS } from '../lib/taxonomy';
+const front = EDITORIAL_FRONTS['best-of'];
+---
+<SectionFront section="best-of" title={front.title} intro={front.intro} alsoSections={['apres']} />

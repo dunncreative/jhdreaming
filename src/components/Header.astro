@@ -1,0 +1,160 @@
+---
+import Logo from './Logo.astro';
+import { NAV, SITE } from '../lib/taxonomy';
+
+interface Props { dark?: boolean }
+const { dark = true } = Astro.props;
+const path = Astro.url.pathname;
+const isActive = (href: string) =>
+  path === href || (href !== '/' && path.startsWith(href.split('?')[0] + '/'));
+---
+<header class:list={['relative border-b', dark ? 'border-white/10 bg-charcoal text-snow' : 'border-line bg-snow text-ink']}>
+  <div class="wrap flex items-center justify-between gap-4 py-3 lg:py-4">
+    <Logo light={dark} width={200} tagline={false} />
+
+    <!-- Desktop nav -->
+    <nav aria-label="Primary" class="hidden lg:block">
+      <ul class="flex gap-x-5 whitespace-nowrap text-[15px] font-medium">
+        {NAV.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              class:list={[
+                'inline-block py-2 no-underline underline-offset-8 hover:underline',
+                dark ? 'text-snow hover:text-accent-on-dark' : 'text-ink hover:text-accent',
+                isActive(item.href) && 'underline decoration-accent-on-dark decoration-2',
+              ]}
+            >{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <a href="/#subscribe" class="btn-on-dark hidden text-[15px] lg:inline-flex">Subscribe</a>
+
+    <!-- Mobile menu button -->
+    <button
+      type="button"
+      data-menu-open
+      aria-controls="mobile-menu"
+      aria-expanded="false"
+      class:list={[
+        '-mr-2 inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 text-[15px] font-medium lg:hidden',
+        dark ? 'text-snow hover:bg-white/10' : 'text-ink hover:bg-band',
+      ]}
+    >
+      <span>Menu</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- No-JS fallback: the old scrolling row of links -->
+  <noscript>
+    <nav aria-label="Primary" class="wrap overflow-x-auto pb-3 lg:hidden">
+      <ul class="flex gap-x-5 whitespace-nowrap text-[15px] font-medium">
+        {NAV.map((item) => <li><a href={item.href} class:list={['inline-block py-2', dark ? 'text-snow' : 'text-ink']}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+  </noscript>
+
+  <!-- Mobile menu panel -->
+  <div
+    id="mobile-menu"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Menu"
+    hidden
+    class="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-charcoal text-snow lg:hidden"
+  >
+    <div class="wrap flex items-center justify-between gap-4 border-b border-white/10 py-3">
+      <Logo light width={200} tagline={false} />
+      <button
+        type="button"
+        data-menu-close
+        class="-mr-2 inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 text-[15px] font-medium text-snow hover:bg-white/10"
+      >
+        <span>Close</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+
+    <nav aria-label="Primary" class="wrap flex-1 py-4">
+      <ul class="flex flex-col">
+        {NAV.map((item) => (
+          <li class="border-b border-white/10">
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              class:list={[
+                'flex min-h-14 items-center justify-between font-display text-[28px] font-semibold leading-tight no-underline',
+                isActive(item.href) ? 'text-accent-on-dark' : 'text-snow hover:text-accent-on-dark',
+              ]}
+            >
+              {item.label}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="opacity-60">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="wrap flex flex-col gap-5 pb-10">
+      <a href="/#subscribe" class="btn-on-dark w-full text-[16px]">Subscribe to the newsletter</a>
+      <a href={SITE.communityPath} class="text-[15px] font-medium text-snow no-underline hover:text-accent-on-dark">Tag your shots #{SITE.hashtag}</a>
+      <p class="m-0 max-w-md text-[13px] leading-relaxed text-snow/70">{SITE.independence}</p>
+    </div>
+  </div>
+</header>
+
+<script>
+  const panel = document.getElementById('mobile-menu');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const closeBtn = panel?.querySelector<HTMLButtonElement>('[data-menu-close]');
+  const desktop = window.matchMedia('(min-width: 64rem)');
+
+  function focusables() {
+    return panel ? Array.from(panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')) : [];
+  }
+
+  function open() {
+    if (!panel || !openBtn) return;
+    panel.hidden = false;
+    openBtn.setAttribute('aria-expanded', 'true');
+    document.documentElement.style.overflow = 'hidden';
+    closeBtn?.focus();
+  }
+
+  function close(returnFocus = true) {
+    if (!panel || !openBtn || panel.hidden) return;
+    panel.hidden = true;
+    openBtn.setAttribute('aria-expanded', 'false');
+    document.documentElement.style.overflow = '';
+    if (returnFocus) openBtn.focus();
+  }
+
+  openBtn?.addEventListener('click', open);
+  closeBtn?.addEventListener('click', () => close());
+
+  // Close after choosing a link (covers same-page anchors like /#subscribe).
+  panel?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => close(false)));
+
+  document.addEventListener('keydown', (e) => {
+    if (!panel || panel.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key === 'Tab') {
+      const items = focusables();
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  // Rotating or resizing up to desktop closes the panel.
+  desktop.addEventListener('change', (e) => { if (e.matches) close(false); });
+</script>

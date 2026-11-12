@@ -1,0 +1,41 @@
+---
+// Design System › PlaceCard: photo, eyebrow (category · area), name, take,
+// facts row (price · seasons · Checked stamp).
+import type { CollectionEntry } from 'astro:content';
+import ImageOrPlaceholder from './ImageOrPlaceholder.astro';
+import SeasonChips from './SeasonChips.astro';
+import CheckedStamp from './CheckedStamp.astro';
+import { AREA_LABELS, CATEGORY_LABELS } from '../lib/taxonomy';
+
+interface Props { place: CollectionEntry<'places'>; headingLevel?: 'h2' | 'h3' }
+const { place, headingLevel = 'h3' } = Astro.props;
+const d = place.data;
+const href = `/${d.category}/${place.id}`;
+const tones = { adventures: 'lake', sights: 'ink', eat: 'aspen', apres: 'ink', stays: 'sage', wellness: 'lake', shop: 'aspen', entertainment: 'ink', weddings: 'sage' } as const;
+const H = headingLevel;
+---
+<article
+  class="group flex flex-col gap-2.5"
+  data-place
+  data-category={d.category}
+  data-area={d.area}
+  data-seasons={d.seasons.join(' ')}
+  data-intents={d.intents.join(' ')}
+  data-search={`${d.name} ${d.summary} ${AREA_LABELS[d.area]} ${CATEGORY_LABELS[d.category]}`.toLowerCase()}
+>
+  <a href={href} class="relative block no-underline" tabindex="-1" aria-hidden="true">
+    <ImageOrPlaceholder src={d.image} alt={d.imageAlt} label={d.name} tone={tones[d.category]} ratio="3 / 2" class="transition-opacity group-hover:opacity-90" />
+    {d.imageCredit && <span class="absolute bottom-2 left-2 rounded-sm bg-black/60 px-1.5 py-1 text-[11px] leading-none text-snow">Photo: {d.imageCredit}</span>}
+  </a>
+  {d.sponsored && <span class="sponsored self-start">Sponsored</span>}
+  <span class="kicker">{CATEGORY_LABELS[d.category]} · {AREA_LABELS[d.area]}</span>
+  <H class="m-0 font-display text-[23px] font-semibold leading-tight">
+    <a href={href} class="text-ink no-underline hover:text-accent">{d.name}</a>
+  </H>
+  <p class="m-0 text-[15px] leading-relaxed text-ink-muted">{d.summary}</p>
+  <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-muted">
+    {d.price && <span>{d.price}</span>}
+    <SeasonChips seasons={d.seasons} />
+    <CheckedStamp date={d.lastChecked} />
+  </div>
+</article>

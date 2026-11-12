@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* Brand tokens from the JH Dreaming Design System (v1.3, Oct 23 2026).
+   Basecamp palette, Parchment theme. Tailwind reads these as utilities
+   (bg-page, text-ink, text-accent, font-display…); they are also plain CSS
+   custom properties. Change values in the Design System first, then here. */
+@theme {
+  /* Grounds */
+  --color-page: #F6F1E7;          /* default page, warm parchment light */
+  --color-band: #EFE7D7;          /* parchment bands, tag fills */
+  --color-surface: #FAFAF7;       /* snow white cards, forms */
+  --color-charcoal: #2E2F30;      /* header, footer, tile bands, dark sections */
+  --color-black: #141414;         /* photo scrims, icon tiles */
+  --color-snow: #FAFAF7;          /* text and marks on charcoal or photos */
+
+  /* Text */
+  --color-ink: #2E2F30;           /* 11.9:1 on page */
+  --color-ink-muted: #4A4C4E;     /* deks, captions, credits; 7.0:1 on band */
+
+  /* Lines */
+  --color-line: #DCD3C4;          /* hairlines, card borders (decorative) */
+  --color-control: #8C8478;       /* input and chip borders, 3.3:1 */
+
+  /* Accent: burnished bronze, one per view */
+  --color-accent: #7E522B;        /* links, eyebrows, buttons, numerals; 6.0:1 on page */
+  --color-accent-strong: #643F1F; /* hover */
+  --color-accent-on-dark: #C9965F;/* on charcoal and photos; 5.1:1 */
+  --color-accent-tint: #EFE1D2;   /* Sponsored label, selected fills */
+
+  /* Seasons: tags and illustration only, never text on light grounds */
+  --color-sky: #8AADC8;
+  --color-sky-deep: #3F6E94;      /* rare text accent, focus ring */
+  --color-sky-tint: #E3ECF3;      /* winter chip */
+  --color-golden: #D9A93F;
+  --color-golden-tint: #F5E9C9;   /* summer and fall chip */
+  --color-sage: #8B9A7B;
+  --color-sage-deep: #55644A;     /* spring social grounds; rare text accent, 5.6:1 */
+  --color-sage-tint: #E4E9DC;     /* spring chip */
+
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Work Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Logo companion: Newsreader Bold (700), for type beside the wordmark
+     (sub-brands, campaign lines). The wordmark itself is artwork in Logo.astro. */
+  --font-logo: "Newsreader", Georgia, "Times New Roman", serif;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+}
+
+@layer base {
+  html { background: var(--color-page); color: var(--color-ink); }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  a { color: var(--color-accent); }
+  a:hover { color: var(--color-accent-strong); }
+  :focus-visible { outline: 2px solid var(--color-sky-deep); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1240px] px-4 sm:px-6;
+  }
+  .kicker {
+    @apply text-[12px] font-semibold uppercase tracking-[0.12em] text-accent;
+  }
+  .h-section {
+    @apply font-display text-[34px] leading-[1.15] font-semibold text-ink;
+  }
+  .btn-primary, .btn-secondary, .btn-on-dark {
+    @apply inline-flex min-h-11 items-center justify-center rounded-full px-6 text-[15px] font-medium no-underline transition-colors;
+  }
+  .btn-primary { @apply bg-accent text-snow hover:bg-accent-strong hover:text-snow; }
+  .btn-secondary { @apply border border-control bg-surface text-ink hover:border-ink hover:text-ink; }
+  .btn-on-dark { @apply bg-accent-on-dark text-charcoal hover:bg-[#DDB07E] hover:text-charcoal; }
+  .chip {
+    @apply inline-flex min-h-11 items-center rounded-full border border-control bg-surface px-4 text-[14px] font-medium text-ink no-underline hover:border-ink hover:text-ink;
+  }
+  .chip[aria-current="true"], .chip[aria-pressed="true"] { @apply border-ink bg-ink text-page; }
+  .season-chip {
+    @apply inline-flex min-h-8 items-center rounded-full px-3 text-[13px] font-medium text-ink;
+  }
+  .sponsored {
+    @apply inline-flex items-center rounded-sm bg-accent-tint px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-accent;
+  }
+}

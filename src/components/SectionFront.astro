@@ -1,0 +1,40 @@
+---
+// Editorial section front (Best of, Families, Valley news): title, dek,
+// then every guide in the section as signature tiles.
+import Base from '../layouts/Base.astro';
+import GuideTile from './GuideTile.astro';
+import { getGuides } from '../lib/content';
+import { GUIDE_SECTION_LABELS, SEASON_LABELS, type GuideSection } from '../lib/taxonomy';
+
+interface Props { section: GuideSection; title: string; intro: string; alsoSections?: GuideSection[] }
+const { section, title, intro, alsoSections = [] } = Astro.props;
+const sections = new Set<string>([section, ...alsoSections]);
+const guides = (await getGuides()).filter((g) => sections.has(g.data.section));
+---
+<Base title={title} description={intro}>
+  <div class="wrap flex flex-col gap-8 pt-12">
+    <header class="flex max-w-3xl flex-col gap-3">
+      <span class="kicker">{GUIDE_SECTION_LABELS[section]}</span>
+      <h1 class="m-0 font-display text-5xl font-semibold tracking-tight">{title}</h1>
+      <p class="m-0 font-display text-xl italic text-ink-muted">{intro}</p>
+    </header>
+    {guides.length > 0 ? (
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {guides.map((g) => (
+          <GuideTile
+            href={`/guides/${g.id}`}
+            title={g.data.title}
+            eyebrow={g.data.seasons.length === 1 ? `${GUIDE_SECTION_LABELS[g.data.section]} · ${SEASON_LABELS[g.data.seasons[0]]}` : GUIDE_SECTION_LABELS[g.data.section]}
+            image={g.data.heroImage}
+            alt={g.data.heroAlt}
+            credit={g.data.heroCredit}
+            sponsored={g.data.sponsored}
+          />
+        ))}
+      </div>
+    ) : (
+      <p class="text-ink-muted">We’re writing the first pieces for this section. Back soon.</p>
+    )}
+    <slot />
+  </div>
+</Base>

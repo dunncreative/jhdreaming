@@ -1,0 +1,61 @@
+---
+title: "Jackson Hole events calendar: the annual festivals worth planning a trip around"
+description: "Month by month, the Jackson Hole events worth timing a trip for: a sled dog race on the square, Corbet's Couloir contests, Elkfest, summer concerts and rodeo, the county fair and the Fall Arts Festival."
+section: "entertainment"
+publishDate: 2026-11-06
+heroImage: "/images/photos/bull-elk-sagebrush.jpg"
+heroAlt: "A bull elk standing in sagebrush"
+heroCredit: "Freeman Dunn"
+picks:
+  - title: "January: the Stage Stop sled dog race"
+    place: "stage-stop-sled-dog-race"
+    note: "The Pedigree Stage Stop Race starts on Town Square (January 29 in 2027), with booths from 5 p.m. and teams leaving the chute at 6:30."
+  - title: "February: Kings & Queens of Corbet's"
+    place: "jackson-hole-mountain-resort"
+    note: "Top skiers and riders drop into Corbet's Couloir. The 2027 window is February 6 to 13, weather depending, with a livestream."
+  - title: "Winter: Jackson Hole Moose hockey"
+    place: "snow-king-sports-events-center"
+    note: "Semi-pro hockey at the Snow King Sports & Events Center through the winter."
+  - title: "March: World Championship Snowmobile Hill Climb"
+    place: "snow-king-mountain"
+    note: "Four days of sleds climbing Snow King in late March. The 2026 event was canceled for lack of snow, so watch the forecast."
+  - title: "May: Elkfest and Old West Days"
+    place: "town-square-antler-arches"
+    note: "The elk antler auction on the square, a chili cook-off and an Old West hoedown. In 2026 Elkfest weekend was May 15 to 17."
+  - title: "Summer: the Jackson Hole Rodeo"
+    place: "jackson-hole-rodeo"
+    note: "Memorial Day weekend to Labor Day, Wednesdays and Saturdays, plus Fridays in July and August."
+  - title: "Summer: King Concerts"
+    place: "king-concerts"
+    note: "Headliners on Snow King's summit, June to August."
+  - title: "Summer: Concerts on the Commons"
+    place: "concerts-on-the-commons"
+    note: "Free Sunday concerts in Teton Village, July and August."
+  - title: "Summer: Music on Main in Victor"
+    note: "Thursday nights in Victor City Park over Teton Pass, June to mid-August, with a small donation at the door."
+  - title: "July and August: Grand Teton Music Festival"
+    place: "grand-teton-music-festival"
+    note: "Orchestra weekends, chamber music and free community concerts."
+  - title: "July: Thin Air Shakespeare"
+    place: "off-square-theatre"
+    note: "Off Square Theatre's outdoor Shakespeare at the Center for the Arts."
+  - title: "July and August: Targhee Fest and Targhee Bluegrass"
+    place: "targhee-fest"
+    note: "Two music weekends on the west side of the Tetons."
+  - title: "Late July: Teton County Fair"
+    place: "teton-county-fair"
+    note: "Rodeo, carnival rides, a 4-H livestock sale and figure-8 races at the fairgrounds."
+  - title: "September: Fall Arts Festival"
+    place: "fall-arts-festival"
+    note: "Twelve days of gallery walks, auctions and more than 50 events."
+  - title: "December: the Playhouse holiday show"
+    place: "jackson-hole-playhouse"
+    note: "A holiday musical from mid-December into January."
+---
+
+Jackson Hole's calendar follows the seasons: sled dogs and ski contests in winter, antlers in spring, rodeo and concerts all summer, art in the fall. Dates move every year, so treat these as a guide and confirm with the organizer before you book.
+
+## Plan ahead
+
+- Lodging fills fast around Elkfest, the Fourth of July, the Fall Arts Festival and the holidays.
+- Winter events depend on snow. The 2026 hill climb was canceled for lack of it.

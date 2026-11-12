@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import { getGuides } from '../../lib/content';
+import { GUIDE_SECTIONS, GUIDE_SECTION_LABELS } from '../../lib/taxonomy';
+
+const guides = await getGuides();
+const used = GUIDE_SECTIONS.filter((s) => guides.some((g) => g.data.section === s));
+---
+<Base title="Guides & stories" description="Best-of lists, itineraries and local stories from Jackson Hole, Wyoming.">
+  <div class="wrap flex flex-col gap-8 pt-12" data-guides>
+    <header class="flex flex-col gap-3">
+      <span class="kicker">Guides & stories</span>
+      <h1 class="m-0 font-display text-5xl font-semibold tracking-tight">Read up before you go</h1>
+    </header>
+    <div class="flex flex-wrap gap-2.5" role="group" aria-label="Filter by section">
+      <button type="button" class="chip" aria-pressed="true" data-section="">All</button>
+      {used.map((s) => <button type="button" class="chip" aria-pressed="false" data-section={s}>{GUIDE_SECTION_LABELS[s]}</button>)}
+    </div>
+    <div class="grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      {guides.map((g) => <GuideCard guide={g} ratio="3 / 2" />)}
+    </div>
+  </div>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-guides]')!;
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('button[data-section]')];
+  const cards = [...root.querySelectorAll<HTMLElement>('[data-guide]')];
+  const set = (section: string) => {
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.section === section));
+    for (const c of cards) c.hidden = !!section && c.dataset.section !== section;
+    history.replaceState(null, '', section ? `?section=${section}` : location.pathname);
+  };
+  for (const b of buttons) b.addEventListener('click', () => set(b.dataset.section ?? ''));
+  const initial = new URLSearchParams(location.search).get('section') ?? '';
+  if (buttons.some((b) => b.dataset.section === initial)) set(initial);
+</script>

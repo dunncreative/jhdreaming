@@ -1,0 +1,6 @@
+---
+import SectionFront from '../components/SectionFront.astro';
+import { EDITORIAL_FRONTS } from '../lib/taxonomy';
+const front = EDITORIAL_FRONTS['news'];
+---
+<SectionFront section="news" title={front.title} intro={front.intro} />

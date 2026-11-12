@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ImageOrPlaceholder from './ImageOrPlaceholder.astro';
+import { GUIDE_SECTION_LABELS } from '../lib/taxonomy';
+
+interface Props {
+  guide: CollectionEntry<'guides'>;
+  size?: 'lg' | 'md' | 'sm';
+  ratio?: string;
+}
+const { guide, size = 'md', ratio = '4 / 5' } = Astro.props;
+const d = guide.data;
+const href = `/guides/${guide.id}`;
+const titleSize = { lg: 'text-[34px] leading-[1.12]', md: 'text-[21px] leading-snug', sm: 'text-[19px] leading-snug' }[size];
+---
+<article class="group flex flex-col gap-3" data-guide data-section={d.section}>
+  {size !== 'sm' && (
+    <a href={href} class="block no-underline" tabindex="-1" aria-hidden="true">
+      <ImageOrPlaceholder src={d.heroImage} alt={d.heroAlt} label={d.heroAlt ?? d.title} tone={size === 'lg' ? 'ink' : 'lake'} ratio={ratio} eager={size === 'lg'} />
+    </a>
+  )}
+  <span class="kicker">{GUIDE_SECTION_LABELS[d.section]}{d.sponsored && ' · Sponsored'}</span>
+  <h3 class={`m-0 font-display font-semibold ${titleSize}`}>
+    <a href={href} class="text-ink no-underline hover:text-accent">{d.title}</a>
+  </h3>
+  {size === 'lg' && <p class="m-0 max-w-2xl text-[17px] leading-relaxed text-ink-muted">{d.description}</p>}
+</article>

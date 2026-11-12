@@ -1,0 +1,11 @@
+---
+import { SEASONS, SEASON_CHIP, SEASON_LABELS, type Season } from '../lib/taxonomy';
+interface Props { seasons: readonly Season[] }
+const { seasons } = Astro.props;
+const yearRound = SEASONS.every((s) => seasons.includes(s));
+---
+<span class="inline-flex flex-wrap gap-1.5">
+  {yearRound
+    ? <span class="season-chip bg-band">Year-round</span>
+    : seasons.map((s) => <span class:list={['season-chip', SEASON_CHIP[s]]}>{SEASON_LABELS[s]}</span>)}
+</span>
