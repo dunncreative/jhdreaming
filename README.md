@@ -36,7 +36,7 @@ Categories, areas, seasons and nav live in **`src/lib/taxonomy.ts`**. Change the
 
 - **Places:** `src/content/places/<slug>.md`. File name = URL slug.
 - **Guides:** `src/content/guides/<slug>.md`. `picks` makes a numbered list; give a pick a `place` slug and it links to that listing (and the listing shows "Featured in").
-- **Photos:** owned photos go in `public/images/photos/` (resized to web size) and are referenced as `/images/photos/name.jpg`, with alt text and a credit (`imageCredit`, `heroCredit`). Originals stay in `deliverables/photos-owned/`. Until a photo is set, cards show a labelled placeholder.
+- **Photos:** owned photos go in `public/images/photos/` (resized to web size) and are referenced as `/images/photos/name.jpg`, with alt text and a credit (`imageCredit`, `heroCredit`). Originals stay in `Dropbox/Dunn Creative Studio/Clients/JH Dreaming/02_Source/photos-owned`. Until a photo is set, cards show a labelled placeholder.
 - Schema for both lives in `src/content.config.ts`; the Tina form fields in `tina/config.ts` mirror it.
 
 ### The "checked" stamp
