@@ -12,11 +12,12 @@ interface Props {
   sponsored?: boolean;
   tone?: string;
 }
+import { responsive } from '../lib/img';
 const { href, title, eyebrow, image, alt = '', credit, number, sponsored = false, tone = '#516062' } = Astro.props;
 ---
 <a href={href} class="group relative block aspect-square overflow-hidden rounded-lg no-underline focus-visible:outline-2 focus-visible:outline-offset-2">
   {image ? (
-    <img src={image} alt={alt} loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+    <img src={responsive(image).src} srcset={responsive(image).srcset} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" alt={alt} loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
   ) : (
     <div class="absolute inset-0" style={`background:${tone}`} role="img" aria-label={`Photo coming soon: ${title}`}></div>
   )}

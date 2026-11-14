@@ -11,11 +11,15 @@ interface Props {
   eager?: boolean;
 }
 const { src, alt = '', label, tone = 'lake', ratio = '4 / 3', class: cls = '', eager = false } = Astro.props;
+import { responsive } from '../lib/img';
+const img = responsive(src);
 const tones = { ink: '#3E5361', lake: '#5C7A86', sage: '#7A8B74', aspen: '#B98B6A' };
 ---
 {src ? (
   <img
-    src={src}
+    src={img.src}
+    srcset={img.srcset}
+    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
     alt={alt}
     loading={eager ? 'eager' : 'lazy'}
     decoding="async"

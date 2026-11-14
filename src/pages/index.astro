@@ -74,10 +74,12 @@ const schema = {
   url: SITE.url,
   description: SITE.description,
 };
+import { responsive } from '../lib/img';
+const heroImg = responsive(HERO.src);
 ---
 <Base schema={schema} image={HERO.src}>
   <section class="relative isolate overflow-hidden bg-charcoal text-snow">
-    <img src={HERO.src} alt={HERO.alt} fetchpriority="high" decoding="async" class="absolute inset-0 -z-10 h-full w-full object-cover" />
+    <img src={heroImg.src} srcset={heroImg.srcset} sizes="100vw" alt={HERO.alt} fetchpriority="high" decoding="async" class="absolute inset-0 -z-10 h-full w-full object-cover" />
     <div class="absolute inset-0 -z-10 bg-black/45" aria-hidden="true"></div>
     <div class="wrap flex min-h-[560px] flex-col justify-end gap-5 pb-14 pt-24 sm:min-h-[640px]">
       <p class="m-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-accent-on-dark">{SEASON_KICKERS[season]}</p>
